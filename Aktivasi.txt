@@ -1,0 +1,12 @@
+AKTIVASI ULASAN WIS RENTCAR
+
+1. Masuk ke https://script.google.com/ dengan akun wiscarter06@gmail.com dan buat proyek baru.
+2. Salin isi Code.gs ke berkas Code.gs. Buat dua berkas HTML lewat tombol + dengan nama index dan moderate (huruf kecil). Masukkan seluruh kode index.html dan moderate.html sesuai namanya. Buka berkas lokal lewat editor teks untuk menyalin kode.
+3. Simpan. Pilih Deploy > New deployment > Web app. Pilih Execute as Me, lalu Who has access > Anyone jika ingin menerima ulasan dari pengunjung tanpa login. Ini membuat website dapat diakses publik. Tinjau dan izinkan pengiriman email bila diminta.
+4. Gunakan URL aplikasi yang berakhir /exec sebagai alamat website. File lokal hanya membuka draf email. Ulasan dari draf lokal tidak masuk antrean otomatis.
+5. Uji lewat URL /exec. Kirim ulasan percobaan dan cek inbox serta spam wiscarter06@gmail.com. Buka tautan pribadi lalu pilih Tolak. Pastikan ulasan tidak muncul. Coba lagi dengan ulasan asli dan setujui. Muat ulang halaman untuk melihat hasil.
+6. Jangan teruskan tautan. Siapa pun yang memegang tautan bisa memutuskan satu ulasan dalam 7 hari. Membuka tautan saja tidak menyetujui ulasan.
+
+Data tersimpan di Script Properties proyek. Hanya ulasan yang disetujui yang diberikan ke pengunjung. Ulasan lama di browser tidak dipublikasikan. Permintaan dibatasi satu per 15 detik untuk seluruh situs dan maksimal 60 ulasan tertunda. Permintaan kedaluwarsa dibersihkan pada pengiriman berikutnya. Penyimpanan dan email mengikuti kuota Apps Script.
+
+Panduan Google https://developers.google.com/apps-script/guides/web

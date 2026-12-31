@@ -1,0 +1,22 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><style>
+body{max-width:540px;padding:24px;margin:6vh auto;font:17px/1.6 system-ui;background:#eef8fc;color:#082f49}article{background:white;border-radius:20px;padding:26px;white-space:pre-wrap;overflow-wrap:anywhere}button{padding:14px;margin:18px 8px 0 0;color:white;border:0;border-radius:10px;background:#09688d;font:bold 15px system-ui;cursor:pointer}button+button{background:#953445}
+</style><h2>Wis Rentcar · Tinjau ulasan</h2><article id="review">Memuat ulasan…</article><div id="actions" hidden><button id="yes">Setujui dan tampilkan</button><button id="no">Tolak</button></div><p role="status" id="result"></p>
+<script>
+const box=document.querySelector('#review'),actions=document.querySelector('#actions'),result=document.querySelector('#result');
+function fail(){actions.hidden=true;box.textContent='Ulasan tidak tersedia. Tautan mungkin sudah digunakan atau kedaluwarsa. Coba muat ulang bila koneksi terputus.'}
+google.script.url.getLocation(loc=>{
+  const key=loc.hash;
+  google.script.run.withFailureHandler(fail).withSuccessHandler(r=>{
+    box.textContent=r.name+' · '+r.city+'\n'+r.rating+'/5 bintang\n\n'+r.message;
+    actions.hidden=false;
+  }).previewReview(key);
+  function decide(choice){
+    actions.hidden=true;
+    google.script.run.withFailureHandler(fail).withSuccessHandler(()=>{
+      result.textContent=choice==='approve'?'Disetujui. Ulasan tampil saat halaman dimuat ulang.':'Ditolak. Ulasan tidak ditampilkan.';
+    }).decideReview(key,choice);
+  }
+  document.querySelector('#yes').onclick=()=>decide('approve');
+  document.querySelector('#no').onclick=()=>decide('reject');
+});
+</script></html>
