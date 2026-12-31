@@ -1,0 +1,45 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Tinjau ulasan · Wis Rentcar</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:8vh 5%;background:#e6f5fd;color:#082f49;font:16px/1.55 system-ui}main{max-width:560px;margin:auto;background:white;border-radius:24px;padding:clamp(20px,5vw,42px);box-shadow:0 16px 50px #07315212}small{color:#076591;font-weight:800;letter-spacing:2px}h1{margin:8px 0;font-size:28px}p{color:#475f71}input,button{padding:14px;font:inherit;border-radius:12px}input{width:100%;border:1px solid #a3c5da;margin:10px 0}button{background:#086792;color:white;font-weight:bold;border:0;cursor:pointer;margin:6px 4px 0 0}button+button{color:#982d39;background:#ffecef}article{white-space:pre-wrap;background:#eff9ff;overflow-wrap:anywhere;padding:20px;border-radius:12px;margin:20px 0}button:disabled{opacity:.5}
+</style>
+<main><small>WIS RENTCAR</small><h1>Tinjau ulasan</h1>
+<form id="entry"><label for="link">Salin tautan dari tombol “Tinjau dan putuskan ulasan” di email Wis Rentcar, lalu tempel di sini.</label><input autocomplete="off" type="password" id="link" required placeholder="Tautan pribadi dari email"><button>Buka ulasan</button></form>
+<p id="status" role="status"></p><section hidden id="panel"><article id="details"></article><button id="approve">Setujui dan tampilkan</button><button id="reject">Tolak</button></section>
+<p>Jangan bagikan tautan persetujuan. Hanya setujui ulasan asli yang aman untuk ditampilkan kepada publik.</p></main>
+<script>
+const api='https://script.google.com/macros/s/AKfycbzuCNIBJ4yNOj3jgihWbajh7HgwEUpBzxa0NrsqMl0dXkF0wMZC3lntXl7-BSSNmz2w/exec';
+const el=id=>document.getElementById(id);
+let key;
+async function send(decision='preview'){
+  el('status').textContent='Memproses…';
+  document.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{
+    const res=await fetch(api,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',body:new URLSearchParams({...key,action:'reviewAdmin',decision})});
+    const data=await res.json();
+    if(!data.ok){el('status').textContent='Tautan tidak valid atau sudah digunakan. Periksa tautan asli dari email.';el('panel').hidden=true;el('entry').hidden=false;return}
+    el('entry').hidden=true;
+    if(decision==='preview'){
+      const r=data.review;
+      el('details').textContent=r.name+' · '+r.city+'\n'+r.rating+'/5 bintang\n\n'+r.comment;
+      el('panel').hidden=false;el('status').textContent='Menunggu keputusanmu.';
+    }else{
+      el('panel').hidden=true;el('details').textContent='';key=null;
+      el('status').textContent=decision==='approve'?'Ulasan disetujui. Muat ulang website untuk melihatnya.':'Ulasan ditolak dan tidak ditampilkan.';
+    }
+  }catch{el('status').textContent='Status belum bisa dipastikan. Buka kembali tautan dari email atau coba lagi di Chrome.';el('entry').hidden=false;el('panel').hidden=true}
+  finally{document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+}
+function openReview(raw){
+  try{
+    let url=new URL(raw);
+    if(url.hostname==='www.google.com'&&url.pathname==='/url')url=new URL(url.searchParams.get('q')||url.searchParams.get('url'));
+    const p=url.hash.includes('token=')?new URLSearchParams(url.hash.slice(1)):url.searchParams;
+    const id=p.get('id'),token=p.get('token');
+    if(!/^[a-f0-9-]{36}$/i.test(id)||!/^[a-f0-9-]{72}$/i.test(token))throw Error();
+    key={id,token};el('link').value='';send()
+  }catch{el('status').textContent='Salin tautan lengkap dari tombol di email, bukan alamat halaman error.'}
+}
+el('entry').onsubmit=e=>{e.preventDefault();openReview(el('link').value.trim())};
+el('approve').onclick=()=>send('approve');el('reject').onclick=()=>send('reject');
+if(location.hash){const original=location.href;history.replaceState(null,'',location.pathname);openReview(original)}
+</script></html>
