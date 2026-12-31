@@ -420,7 +420,7 @@ M504 668H522L506 733H488ZM532 668H544C569 668 564 699 544 705L552 733H529L523 71
         reviews=items.filter(r=>r && typeof r.name==='string' && typeof r.city==='string' && Number.isInteger(r.rating) && r.rating>=1 && r.rating<=5).reverse().map(r=>({...r,message:String(r.comment||'')}));
         renderReviews();
       };
-      script.src=reviewForm.action+'?action=reviews&callback=wisReviewsCallback&t='+Date.now();
+      script.src=reviewForm.getAttribute('action')+'?action=reviews&callback=wisReviewsCallback&t='+Date.now();
       script.referrerPolicy='no-referrer';
       script.onerror=failed;
       script.onload=()=>{if(!received)failed();script.remove()};
