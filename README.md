@@ -1,7 +1,11 @@
 # Wis Rentcar
 
-Website rental mobil Surabaya. Buka index.html untuk melihat halaman dan menghubungi admin melalui WhatsApp.
+[Website rental mobil Surabaya](https://eventorganizer48-tech.github.io/wis-rentcar/)
 
 ## Ulasan pelanggan
 
-Jika menggunakan GitHub Pages, formulir hanya membuka draf email. Untuk mengaktifkan persetujuan dan penerbitan ulasan, ikuti [panduan Google Apps Script](Aktivasi.txt) dan gunakan alamat aplikasi yang diterbitkan.
+Formulir di index.html terhubung ke aplikasi Google Apps Script Wis Rentcar yang sudah diterbitkan. Setelah mengirim ulasan, pengunjung melihat konfirmasi pengiriman di tab baru. Hanya ulasan yang disetujui admin yang muncul di website.
+
+[Petunjuk moderasi](Aktivasi.txt)
+
+Code.gs dan moderate.html di repositori ini merupakan contoh versi lama. Keduanya tidak digunakan oleh GitHub Pages dan tidak boleh menggantikan proyek aktif.

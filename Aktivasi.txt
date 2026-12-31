@@ -1,12 +1,11 @@
-AKTIVASI ULASAN WIS RENTCAR
+MODERASI ULASAN WIS RENTCAR
 
-1. Masuk ke https://script.google.com/ dengan akun wiscarter06@gmail.com dan buat proyek baru.
-2. Salin isi Code.gs ke berkas Code.gs. Buat dua berkas HTML lewat tombol + dengan nama index dan moderate (huruf kecil). Masukkan seluruh kode index.html dan moderate.html sesuai namanya. Buka berkas lokal lewat editor teks untuk menyalin kode.
-3. Simpan. Pilih Deploy > New deployment > Web app. Pilih Execute as Me, lalu Who has access > Anyone jika ingin menerima ulasan dari pengunjung tanpa login. Ini membuat website dapat diakses publik. Tinjau dan izinkan pengiriman email bila diminta.
-4. Gunakan URL aplikasi yang berakhir /exec sebagai alamat website. File lokal hanya membuka draf email. Ulasan dari draf lokal tidak masuk antrean otomatis.
-5. Uji lewat URL /exec. Kirim ulasan percobaan dan cek inbox serta spam wiscarter06@gmail.com. Buka tautan pribadi lalu pilih Tolak. Pastikan ulasan tidak muncul. Coba lagi dengan ulasan asli dan setujui. Muat ulang halaman untuk melihat hasil.
-6. Jangan teruskan tautan. Siapa pun yang memegang tautan bisa memutuskan satu ulasan dalam 7 hari. Membuka tautan saja tidak menyetujui ulasan.
+Website https://eventorganizer48-tech.github.io/wis-rentcar/ memakai proyek Google Apps Script “Wis Rentcar - Persetujuan Ulasan”. Layanan sudah diterbitkan. Jangan menerbitkan ulang berkas contoh Code.gs dan moderate.html dari paket lama.
 
-Data tersimpan di Script Properties proyek. Hanya ulasan yang disetujui yang diberikan ke pengunjung. Ulasan lama di browser tidak dipublikasikan. Permintaan dibatasi satu per 15 detik untuk seluruh situs dan maksimal 60 ulasan tertunda. Permintaan kedaluwarsa dibersihkan pada pengiriman berikutnya. Penyimpanan dan email mengikuti kuota Apps Script.
+1. Pelanggan mengisi nama, kota, bintang, dan komentar. Konfirmasi pengiriman dibuka di tab baru.
+2. Periksa inbox atau spam wiscarter06@gmail.com dengan subjek “Persetujuan ulasan Wis Rentcar”.
+3. Buka tautan pribadi untuk meninjau. Jangan teruskan tautan karena pemegang tautan dapat mengambil keputusan.
+4. Pilih Setujui dan tampilkan atau Tolak. Tolak ulasan tes, spam, informasi pribadi, dan masukan yang tampak seperti rumus spreadsheet.
+5. Muat ulang website. Daftar dan rata-rata menggunakan hingga 100 ulasan terakhir yang disetujui.
 
-Panduan Google https://developers.google.com/apps-script/guides/web
+Jika URL deployment berubah, perbarui atribut action pada form reviewForm di index.html. Alamat tersebut juga dipakai untuk membaca ulasan.

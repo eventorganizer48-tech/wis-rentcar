@@ -254,7 +254,7 @@ M504 668H522L506 733H488ZM532 668H544C569 668 564 699 544 705L552 733H529L523 71
         <div class="review-form-card reveal">
           <h3>Tulis penilaianmu</h3>
           <p class="form-hint">Isi nama, kota asal, dan pengalamanmu.</p>
-          <form id="reviewForm">
+          <form id="reviewForm" action="https://script.google.com/macros/s/AKfycbzuCNIBJ4yNOj3jgihWbajh7HgwEUpBzxa0NrsqMl0dXkF0wMZC3lntXl7-BSSNmz2w/exec" method="post" target="_blank" rel="noopener"><input type="hidden" name="action" value="submit">
             <div class="form-fields">
               <label>Nama<input name="name" type="text" maxlength="50" placeholder="Nama kamu" required></label>
               <label>Kota asal<input name="city" type="text" maxlength="50" placeholder="Contoh: Surabaya" required></label>
@@ -270,8 +270,8 @@ M504 668H522L506 733H488ZM532 668H544C569 668 564 699 544 705L552 733H529L523 71
               </div>
               <p class="selected-rating" id="selectedRating">Pilih 1 sampai 5 bintang</p>
             </fieldset>
-            <label class="review-message-label">Ceritakan pengalamanmu<textarea name="message" rows="3" maxlength="400" placeholder="Bagaimana perjalananmu bersama Wis Rentcar?"></textarea></label>
-            <p class="form-hint" id="moderationNote">Admin akan meninjau ulasanmu sebelum nama, kota, nilai, dan komentar ditampilkan. Hindari informasi pribadi.</p><button class="btn" type="submit">Kirim penilaian <span>↗</span></button>
+            <label class="review-message-label">Ceritakan pengalamanmu<textarea name="comment" required rows="3" maxlength="400" placeholder="Bagaimana perjalananmu bersama Wis Rentcar?"></textarea></label>
+            <p class="form-hint" id="moderationNote">Admin akan meninjau ulasanmu sebelum nama, kota, nilai, dan komentar ditampilkan. Hindari informasi pribadi. Konfirmasi pengiriman akan terbuka di tab baru.</p><button class="btn" type="submit">Kirim penilaian <span>↗</span></button>
             <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
           </form>
         </div>
@@ -318,11 +318,9 @@ M504 668H522L506 733H488ZM532 668H544C569 668 564 699 544 705L552 733H529L523 71
     const ratingWords = {1:'Sangat tidak puas',2:'Kurang puas',3:'Biasa saja',4:'Puas',5:'Sangat puas'};
     const reviewForm = document.querySelector('#reviewForm');
     const reviewList = document.querySelector('#reviewsList');
-    const online=!!window.google?.script?.run;
     let reviews=[];
     const reviewStatus=document.querySelector('#formStatus');
     const sendBtn=reviewForm.querySelector('button[type=submit]');
-    if(!online) document.querySelector('#moderationNote').textContent='Versi lokal membuka draf email. Tekan Kirim di aplikasi email untuk meminta persetujuan admin. Ulasan tidak langsung tampil.';
     const picks = [...document.querySelectorAll('#averageStars button')];
     const radios = [...document.querySelectorAll('input[name="rating"]')];
     function syncRating(value) {
@@ -392,37 +390,44 @@ M504 668H522L506 733H488ZM532 668H544C569 668 564 699 544 705L552 733H529L523 71
     }
 
     reviewForm.addEventListener('submit', event => {
-      event.preventDefault();
       const data = new FormData(reviewForm);
-      const name = String(data.get('name') || '').trim();
-      const city = String(data.get('city') || '').trim();
-      const rating = Number(data.get('rating'));
-      const message = String(data.get('message') || '').trim();
-      if (!name || !city || !Number.isInteger(rating) || rating < 1 || rating > 5) {
-        document.querySelector('#formStatus').textContent = 'Mohon lengkapi nama, kota asal, dan pilihan bintang.';
-        return;
+      for (const key of ['name','city','comment']) {
+        const value=String(data.get(key)||'').trim();
+        if (!value || value.startsWith('=')) {
+          event.preventDefault();
+          reviewStatus.textContent='Lengkapi nama, kota, dan cerita perjalanan. Jangan mulai dengan tanda sama dengan.';
+          reviewForm.elements.namedItem(key).focus();
+          return;
+        }
       }
-      if(!online){
-        const body=['Mohon tinjau ulasan ini sebelum ditampilkan di Wis Rentcar.', 'Nama: '+name,'Kota: '+city,'Bintang: '+rating+'/5','Komentar: '+message].join('\n');
-        reviewStatus.textContent='Kirim draf ke wiscarter06@gmail.com melalui aplikasi email. Jika aplikasi tidak terbuka, kirim ulasan ke alamat tersebut secara manual.';
-        location.href='mailto:wiscarter06@gmail.com?subject=Persetujuan%20ulasan%20Wis%20Rentcar&body='+encodeURIComponent(body);
-        return;
-      }
-      sendBtn.disabled=true;
-      reviewStatus.textContent='Mengirim permintaan persetujuan…';
-      google.script.run.withFailureHandler(()=>{
-        sendBtn.disabled=false;
-        reviewStatus.textContent='Pengiriman belum terkonfirmasi. Coba lagi nanti.';
-      }).withSuccessHandler(()=>{
-        sendBtn.disabled=false;
-        reviewForm.reset();
-        syncRating(0);
-        reviewStatus.textContent='Terima kasih! Ulasanmu menunggu persetujuan admin.';
-      }).submitReview({name,city,rating,message});
+      reviewStatus.textContent='Lihat konfirmasi di tab baru. Ulasan yang berhasil dikirim akan tampil setelah disetujui admin.';
+      setTimeout(()=>{sendBtn.disabled=true;setTimeout(()=>{sendBtn.disabled=false},15000)},0);
     });
-    renderReviews();
-    if(online) google.script.run.withSuccessHandler(data=>{reviews=data;renderReviews()})
-      .withFailureHandler(()=>{reviewList.textContent='Ulasan belum dapat dimuat.'}).approvedReviews();
+    function loadReviews(){
+      const script=document.createElement('script');
+      let received=false;
+      function failed(){
+        if(!received && !reviews.length){
+          reviewList.textContent='Ulasan belum bisa dimuat. ';
+          const retry=document.createElement('button');
+          retry.type='button';retry.className='btn';retry.textContent='Coba lagi';retry.onclick=loadReviews;
+          reviewList.append(retry);
+        }
+      }
+      window.wisReviewsCallback=items=>{
+        if(!Array.isArray(items))return failed();
+        received=true;
+        reviews=items.filter(r=>r && typeof r.name==='string' && typeof r.city==='string' && Number.isInteger(r.rating) && r.rating>=1 && r.rating<=5).reverse().map(r=>({...r,message:String(r.comment||'')}));
+        renderReviews();
+      };
+      script.src=reviewForm.action+'?action=reviews&callback=wisReviewsCallback&t='+Date.now();
+      script.referrerPolicy='no-referrer';
+      script.onerror=failed;
+      script.onload=()=>{if(!received)failed();script.remove()};
+      if(!reviews.length)reviewList.textContent='Memuat ulasan yang telah disetujui…';
+      document.head.append(script);
+    }
+    loadReviews();
 
     if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const observer = new IntersectionObserver(entries => {
